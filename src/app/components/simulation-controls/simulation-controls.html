@@ -1,0 +1,109 @@
+<aside
+  class="flex h-full min-h-0 flex-col gap-4 overflow-y-auto rounded-2xl border border-surface-200 bg-surface-0 p-4 shadow-sm"
+  aria-labelledby="calculation-title"
+>
+  <header class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
+    <div>
+      <h1 id="calculation-title" class="m-0 text-lg font-semibold text-color">500 &deg;C isotherm method &middot; EN 1992-1-2</h1>
+      <p class="m-0 text-sm text-muted-color" role="status">
+        {{ statusLabel() }} &middot; {{ elapsedTime() }} &middot;
+        {{ store.progress() | percent: '1.0-0' }}
+      </p>
+    </div>
+    <p-button [label]="runLabel()" [disabled]="!store.canToggleRun()" (onClick)="store.toggleRun()" />
+    <p-button label="Reset" severity="secondary" [outlined]="true" [disabled]="store.status() === 'idle'" (onClick)="store.reset()" />
+    <p-progressbar class="sm:col-span-3" [value]="store.progress() * 100" [showValue]="false" ariaLabel="Calculation progress" styleClass="h-2" />
+  </header>
+
+  <app-history-player />
+
+  @if (store.errorMessage(); as error) {
+    <p-message severity="error" role="alert">{{ error }}</p-message>
+  }
+
+  <section aria-labelledby="inputs-title">
+    <h2 id="inputs-title" class="m-0 mb-2 text-base font-semibold text-color">Inputs</h2>
+    @if (lockReason(); as reason) {
+      <p class="m-0 mb-2 text-sm text-muted-color">{{ reason }}</p>
+    }
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="flex flex-col gap-1">
+        <label for="fire-curve" class="text-sm text-muted-color">Fire curve</label>
+        <p-select
+          inputId="fire-curve"
+          [fluid]="true"
+          [options]="fireCurveOptions"
+          optionLabel="label"
+          optionValue="value"
+          [formControl]="settingsForm.controls.fireCurve"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="duration" class="text-sm text-muted-color">Fire duration</label>
+        <p-select
+          inputId="duration"
+          [fluid]="true"
+          [options]="durationOptions"
+          optionLabel="label"
+          optionValue="value"
+          [formControl]="settingsForm.controls.durationMinutes"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="conductivity" class="text-sm text-muted-color">Thermal conductivity</label>
+        <p-select
+          inputId="conductivity"
+          [fluid]="true"
+          [options]="conductivityOptions"
+          optionLabel="label"
+          optionValue="value"
+          [formControl]="settingsForm.controls.conductivityLimit"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="moisture" class="text-sm text-muted-color">Moisture content</label>
+        <p-select
+          inputId="moisture"
+          [fluid]="true"
+          [options]="moistureOptions"
+          optionLabel="label"
+          optionValue="value"
+          [formControl]="settingsForm.controls.moistureContent"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="mesh-size" class="text-sm text-muted-color">Mesh size &Delta;x</label>
+        <p-select
+          inputId="mesh-size"
+          [fluid]="true"
+          [options]="meshSizeOptions"
+          optionLabel="label"
+          optionValue="value"
+          [formControl]="settingsForm.controls.meshSizeMm"
+        />
+      </div>
+      <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 self-end text-sm">
+        <dt class="text-muted-color">Time step &Delta;t</dt>
+        <dd class="m-0 tabular-nums">{{ store.timeStepping().deltaT | number: '1.2-2' }} s</dd>
+        <dt class="text-muted-color">Steps</dt>
+        <dd class="m-0 tabular-nums">{{ store.timeStepping().totalSteps | number }}</dd>
+        <dt class="text-muted-color">Grid</dt>
+        <dd class="m-0 tabular-nums">{{ store.gridBounds().columns }} &times; {{ store.gridBounds().rows }} cells</dd>
+      </dl>
+    </div>
+    <p class="m-0 mt-3 text-sm text-muted-color">
+      Fire-exposed edges receive convection and radiation (&epsilon;<sub>m</sub> = 0.7) from the selected curve; all other edges are adiabatic. Concrete
+      properties follow EN 1992-1-2 &sect;3.3.
+    </p>
+  </section>
+
+  <app-results />
+
+  <app-charts
+    [fireCurve]="store.settings().fireCurve"
+    [durationMinutes]="store.settings().durationMinutes"
+    [elapsedMinutes]="elapsedMinutes()"
+    [gasTemperature]="store.gasTemperature()"
+    [concrete]="concreteSettings()"
+  />
+</aside>

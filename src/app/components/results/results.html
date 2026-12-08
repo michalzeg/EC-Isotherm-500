@@ -1,0 +1,54 @@
+<section aria-labelledby="results-title">
+  <h2 id="results-title" class="m-0 mb-2 text-base font-semibold text-color">Results at {{ store.elapsedSeconds() / 60 | number: '1.0-1' }} min</h2>
+  @if (store.isotherm(); as isotherm) {
+    <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+      <dt class="text-muted-color">Section area</dt>
+      <dd class="m-0 tabular-nums">{{ isotherm.sectionArea / 100 | number: '1.0-0' }} cm&sup2;</dd>
+      <dt class="text-muted-color">Area &le; 500 &deg;C</dt>
+      <dd class="m-0 tabular-nums">{{ isotherm.effectiveArea / 100 | number: '1.0-0' }} cm&sup2; ({{ effectiveRatio() | percent: '1.0-0' }})</dd>
+      <dt class="text-muted-color">Maximum concrete temperature</dt>
+      <dd class="m-0 tabular-nums">{{ isotherm.maximumTemperature | number: '1.0-0' }} &deg;C</dd>
+    </dl>
+  } @else {
+    <p class="m-0 text-sm text-muted-color">Start the calculation to see the reduced section.</p>
+  }
+
+  <div class="mt-3 overflow-x-auto overflow-y-hidden">
+    <table class="w-full border-collapse text-sm">
+      <caption class="mb-1 text-left font-semibold text-color">
+        Reinforcement temperatures
+      </caption>
+      <thead>
+        <tr class="border-b border-surface-300 text-left text-muted-color">
+          <th scope="col" class="py-1 pr-3 font-medium">Bar</th>
+          <th scope="col" class="py-1 pr-3 font-medium">Position (mm)</th>
+          <th scope="col" class="py-1 pr-3 font-medium">&Oslash; (mm)</th>
+          <th scope="col" class="py-1 pr-3 text-right font-medium">&theta; (&deg;C)</th>
+          <th scope="col" class="py-1 text-right font-medium">k<sub>s</sub>(&theta;)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (result of store.barResults(); track result.bar.id; let index = $index) {
+          <tr class="border-b border-surface-200">
+            <th scope="row" class="py-1 pr-3 text-left font-normal">{{ index + 1 }}</th>
+            <td class="py-1 pr-3 tabular-nums">{{ result.bar.x }}, {{ result.bar.y }}</td>
+            <td class="py-1 pr-3 tabular-nums">{{ result.bar.diameter }}</td>
+            <td class="py-1 pr-3 text-right tabular-nums">
+              {{ result.temperature === null ? '—' : (result.temperature | number: '1.0-0') }}
+            </td>
+            <td class="py-1 text-right tabular-nums">
+              {{ result.strengthReduction === null ? '—' : (result.strengthReduction | number: '1.2-2') }}
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="py-2 text-muted-color">No bars. Use Edit &rarr; Reinforcement to place bars, then Save.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="m-0 mt-1 text-xs text-muted-color">
+    k<sub>s</sub>(&theta;): hot-rolled class N tension reinforcement, EN 1992-1-2 Table 3.2a. Temperature at the bar centre, interpolated from the cell centres.
+  </p>
+</section>

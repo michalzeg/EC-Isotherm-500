@@ -1,0 +1,81 @@
+<p-toolbar styleClass="flex-wrap gap-2 p-2" ariaLabelledBy="drawing-tools-title">
+  <h2 id="drawing-tools-title" class="sr-only">Drawing tools</h2>
+  <div class="flex flex-wrap items-center gap-1">
+    @if (isEditing()) {
+      <button #saveButton pButton type="button" size="small" (click)="emitEditCommand('save')">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path [attr.d]="icons.save" />
+        </svg>
+        <span pButtonLabel>Save</span>
+      </button>
+      <button pButton type="button" size="small" severity="secondary" [outlined]="true" (click)="emitEditCommand('cancel')">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path [attr.d]="icons.cancel" />
+        </svg>
+        <span pButtonLabel>Cancel</span>
+      </button>
+    } @else {
+      <button #editButton pButton type="button" size="small" [outlined]="true" [disabled]="!canEdit()" (click)="emitEditCommand('edit')">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path [attr.d]="icons.edit" />
+        </svg>
+        <span pButtonLabel>Edit</span>
+      </button>
+    }
+    @for (button of toolButtons; track button.tool) {
+      <button
+        pButton
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="activeTool() !== button.tool"
+        [attr.aria-pressed]="activeTool() === button.tool"
+        [disabled]="!isToolEnabled(button.tool)"
+        (click)="selectTool(button.tool)"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path [attr.d]="button.icon" />
+        </svg>
+        <span pButtonLabel>{{ button.label }}</span>
+      </button>
+    }
+    <button
+      pButton
+      type="button"
+      size="small"
+      severity="danger"
+      [outlined]="true"
+      [disabled]="!isEditing() || !hasDrawing()"
+      (click)="menuCommand.emit({ type: 'clear' })"
+    >
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path [attr.d]="icons.clear" />
+      </svg>
+      <span pButtonLabel>Clear</span>
+    </button>
+    @if (activeTool() === 'bars') {
+      <label for="bar-diameter" class="ml-2 text-sm">Bar &Oslash;</label>
+      <p-select inputId="bar-diameter" size="small" [options]="diameterOptions" optionLabel="label" optionValue="value" [formControl]="diameterControl" />
+    }
+  </div>
+  <div class="ml-auto flex items-center gap-1">
+    @for (button of viewButtons; track button.label) {
+      <button
+        pButton
+        type="button"
+        size="small"
+        severity="secondary"
+        [text]="true"
+        [attr.aria-label]="button.label"
+        [pTooltip]="button.label"
+        tooltipPosition="bottom"
+        tooltipEvent="both"
+        (click)="menuCommand.emit(button.command)"
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path [attr.d]="button.icon" />
+        </svg>
+      </button>
+    }
+  </div>
+</p-toolbar>

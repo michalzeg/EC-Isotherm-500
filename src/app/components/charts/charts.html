@@ -1,0 +1,20 @@
+<section aria-labelledby="fire-curve-title">
+  <h2 id="fire-curve-title" class="m-0 text-base font-semibold text-color">Fire curve</h2>
+  <div class="relative mt-2 h-56">
+    <canvas #fireCanvas role="img" [attr.aria-label]="fireChartLabel()"></canvas>
+  </div>
+</section>
+<section class="mt-4" aria-labelledby="properties-title">
+  <h2 id="properties-title" class="m-0 text-base font-semibold text-color">Concrete thermal properties (EN 1992-1-2 &sect;3.3)</h2>
+  <p class="m-0 mt-1 text-sm text-muted-color">
+    <span class="inline-block size-2.5 rounded-full bg-[#1e293b]" aria-hidden="true"></span>
+    Current gas temperature &theta;<sub>g</sub> = {{ gasTemperature() | number: '1.0-0' }} &deg;C
+  </p>
+  <div #propertiesContainer class="mt-2 grid grid-cols-1 gap-3 xl:grid-cols-2">
+    @for (property of properties; track property.key) {
+      <div class="relative h-40">
+        <canvas role="img" [attr.aria-label]="propertyChartLabel(property)"></canvas>
+      </div>
+    }
+  </div>
+</section>

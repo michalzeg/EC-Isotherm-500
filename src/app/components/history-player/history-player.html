@@ -1,0 +1,27 @@
+<section class="flex flex-col gap-2" aria-labelledby="history-title">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="history-title" class="m-0 text-base font-semibold text-color">History</h2>
+    @if (history.count() > 0) {
+      <p class="m-0 text-sm text-muted-color tabular-nums" aria-live="polite">{{ frameLabel() }}</p>
+    }
+  </div>
+  @if (history.count() === 0) {
+    <p class="m-0 text-sm text-muted-color">Start the calculation to record it. Every progress report is saved and can be replayed here.</p>
+  } @else {
+    <p-slider class="mx-2 my-2 block" [formControl]="positionControl" [min]="0" [max]="maxPosition()" [step]="1" ariaLabel="History frame" />
+    <div class="flex flex-wrap gap-1">
+      <button pButton type="button" size="small" severity="secondary" [outlined]="true" [disabled]="isAtFirst()" (click)="history.first()">
+        <span pButtonLabel>First</span>
+      </button>
+      <button pButton type="button" size="small" severity="secondary" [outlined]="true" [disabled]="isAtFirst()" (click)="history.previous()">
+        <span pButtonLabel>Previous</span>
+      </button>
+      <button pButton type="button" size="small" severity="secondary" [outlined]="true" [disabled]="history.isLive() || isAtNewest()" (click)="history.next()">
+        <span pButtonLabel>Next</span>
+      </button>
+      <button pButton type="button" size="small" [outlined]="!history.isLive()" [attr.aria-pressed]="history.isLive()" (click)="history.live()">
+        <span pButtonLabel>Latest</span>
+      </button>
+    </div>
+  }
+</section>

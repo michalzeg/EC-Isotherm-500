@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@openng/optimus-ui-tailwindcss';
+
+@layer base {
+  body {
+    @apply bg-surface-50 font-sans text-color;
+  }
+}
