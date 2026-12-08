@@ -4,6 +4,8 @@
 
 An interactive browser application for analyzing reinforced-concrete cross-sections using the 500 &deg;C isotherm method from **EN 1992-1-2**.
 
+**Live demo:** https://michalzeg.github.io/EC-Isotherm-500/
+
 The application provides a drawing workspace for arbitrary concrete sections and reinforcement bars, runs transient heat calculations in a Web Worker, and visualizes the resulting temperature field, fire curve, material properties, and section results.
 
 ## Features
@@ -83,7 +85,13 @@ The Angular development server is available at `http://localhost:4200/`.
 npm run build
 ```
 
-The production build is written to `dist/`.
+The production build is written to `dist/HeatEquation/browser/`.
+
+Build for GitHub Pages (sets the base href to `/EC-Isotherm-500/`):
+
+```bash
+npm run build:gh
+```
 
 ### Test
 
@@ -108,6 +116,12 @@ Run lint checks:
 ```bash
 npm run lint
 ```
+
+### Deployment
+
+The [`Build and publish GitHub Pages`](.github/workflows/static.yml) workflow runs on every push and pull request to `main`, and can be started manually from the Actions tab. It installs dependencies with `npm ci`, runs `npm run build:gh`, and uploads `dist/HeatEquation/browser` as the Pages artifact. Only pushes to `main` (and manual runs) deploy to GitHub Pages; pull requests just verify that the build succeeds.
+
+To enable deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** in the repository.
 
 ## Project Structure
 
